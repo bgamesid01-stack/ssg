@@ -24,6 +24,8 @@ const CONFIG = {
   },
   // jam admin online (WIB), format "jam:menit". Di luar jam ini status berubah jadi OFFLINE
   adminHours: ["17:00", "21:30"],
+  // link media sosial toko, tulis lengkap dengan https://  (kosongkan "" kalau tidak punya)
+  socials: { instagram: "https://www.instagram.com/saputrastoregame01?lqvp=MTA5cXlubXhobmFmMA==", tiktok: "https://www.tiktok.com/@saputrastoregame?_r=1&_t=ZS-9BnCIZLyAcc", youtube: "https://youtube.com/@saputrastoregame?si=N4mwgLPkVykTw9fr" },
   // Top Rank (urut dari terbanyak, maksimal 10). GANTI dengan data pembeli asli.
   // nama sebaiknya disamarkan, contoh "bud***". Foto bersifat opsional: tambahkan avatar: "link-gambar"
   topRank: [
@@ -73,4 +75,25 @@ if (bg && mn) {
     bar.classList.toggle("off", !on);
   }
   tick(); setInterval(tick, 1000);
+})();
+
+(function () {
+  const ic = p => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const nets = {
+    instagram: ["Instagram", '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/>'],
+    tiktok: ["TikTok", '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.4 2.6 2 4.2 5 4.5"/>'],
+    youtube: ["YouTube", '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5l5 2.5-5 2.5z"/>'],
+    facebook: ["Facebook", '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8.5c0-.3.2-.5.5-.5"/>']
+  };
+  const links = Object.keys(nets).filter(k => CONFIG.socials[k]).map(k => CONFIG.socials[k]);
+  const box = $("soc");
+  if (box) {
+    const wa = `<a href="${waBase}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">${ic('<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5A8.5 8.5 0 1 1 21 11.5z"/>')}</a>`;
+    box.innerHTML = wa + Object.keys(nets).filter(k => CONFIG.socials[k]).map(k =>
+      `<a href="${CONFIG.socials[k]}" target="_blank" rel="noopener noreferrer" aria-label="${nets[k][0]}">${ic(nets[k][1])}</a>`).join("");
+  }
+  const ld = document.querySelector('script[type="application/ld+json"]');
+  if (ld && links.length) {
+    try { const j = JSON.parse(ld.textContent); j["@graph"].find(x => x["@type"] === "Organization").sameAs = links; ld.textContent = JSON.stringify(j); } catch (e) {}
+  }
 })();

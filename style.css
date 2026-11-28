@@ -291,3 +291,10 @@ section[id]{scroll-margin-top:72px}
 .wib.off #wibState{color:#ff8b8b}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(53,224,161,.55)}70%,100%{box-shadow:0 0 0 7px rgba(53,224,161,0)}}
 @media(prefers-reduced-motion:reduce){.wib .dot{animation:none}}
+
+.about{max-width:720px;margin:0 auto}
+.about .t{font-size:26px}
+.about p{margin-top:12px;color:var(--muted);font-size:15.5px}
+.soc{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.soc a{width:42px;height:42px;border-radius:12px;border:1px solid #333847;display:grid;place-items:center;color:#c9ccd6;transition:border-color .15s,color .15s}
+.soc a:hover{border-color:var(--orange);color:#fff}
