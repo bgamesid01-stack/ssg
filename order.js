@@ -33,6 +33,19 @@ function update(){
   } else info.hidden = true;
   $("mname").textContent = m.name;
   renderChips();
+  const sv = CONFIG.stock[method], st = $("stock"), sb = $("send");
+  let cls = "", txt, lock = "";
+  if (typeof sv === "number") {
+    txt = sv > 0 ? "Stok: " + num(sv) + " Robux" : "Stok habis";
+    if (sv <= 0) { cls = "out"; lock = "Stok habis"; } else if (robux > sv) { cls = "low"; lock = "Stok tidak cukup"; }
+  } else {
+    const v = String(sv).toLowerCase();
+    txt = v === "habis" ? "Stok habis" : v === "terbatas" ? "Stok terbatas" : "Stok tersedia";
+    cls = v === "habis" ? "out" : v === "terbatas" ? "low" : "";
+    if (v === "habis") lock = "Stok habis";
+  }
+  st.textContent = txt; st.className = "stock " + cls; st.hidden = false;
+  sb.disabled = !!lock; sb.textContent = lock || "Pesan via WhatsApp";
   $("total").textContent = rp(price(method, robux));
 }
 

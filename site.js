@@ -22,6 +22,8 @@ const CONFIG = {
       [900, 122000], [1000, 135500], [1500, 203000], [2000, 270500]
     ]
   },
+  // info stok tiap metode. Isi "tersedia", "terbatas", "habis", atau angka stok Robux (contoh 25000, angka 0 = habis)
+  stock: { username: "25000", login: "tersedia", gamepass: "tersedia" },
   // jam admin online (WIB), format "jam:menit". Di luar jam ini status berubah jadi OFFLINE
   adminHours: ["17:00", "21:30"],
   // link media sosial toko, tulis lengkap dengan https://  (kosongkan "" kalau tidak punya)
@@ -66,7 +68,7 @@ if (bg && mn) {
   const bar = $("wibBar"); if (!bar) return;
   const [start, end] = CONFIG.adminHours.map(t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; });
   const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", hourCycle: "h23", hour: "2-digit", minute: "2-digit", second: "2-digit" });
-  $("wibHours").textContent = "Jam online " + CONFIG.adminHours.map(t => t.replace(":", ".")).join("–") + " WIB";
+  $("wibHours").textContent = "Buka " + CONFIG.adminHours.map(t => t.replace(":", ".")).join("–") + " WIB";
   function tick() {
     const t = fmt.format(new Date());
     const [h, m] = t.split(":").map(Number), mins = h * 60 + m, on = mins >= start && mins < end;

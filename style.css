@@ -298,3 +298,19 @@ section[id]{scroll-margin-top:72px}
 .soc{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .soc a{width:42px;height:42px;border-radius:12px;border:1px solid #333847;display:grid;place-items:center;color:#c9ccd6;transition:border-color .15s,color .15s}
 .soc a:hover{border-color:var(--orange);color:#fff}
+
+.ttlrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.ttlrow h2{margin:0}
+.stock{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;border-radius:99px;padding:5px 11px;background:#e4f6ec;color:var(--ok);white-space:nowrap}
+.stock::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.stock.low{background:var(--orange-l);color:var(--orange-d)}
+.stock.out{background:#fde8e8;color:var(--err)}
+.btn:disabled{background:#b9bdc9;color:#fff;cursor:not-allowed}
+.btn:disabled:hover{background:#b9bdc9}
+/* widget chat + status admin: satu kolom, lebar sama */
+.fabbox{align-items:stretch;gap:6px}
+.fabbox .fab{justify-content:center}
+.wib{justify-items:center;text-align:center;padding:9px 14px;gap:1px;border-radius:16px}
+.wib .row{font-size:11px;gap:7px}
+.wib time{font-size:15px;font-weight:800;letter-spacing:.02em}
+.wib small{font-size:10.5px}
