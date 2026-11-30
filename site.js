@@ -23,7 +23,7 @@ const CONFIG = {
     ]
   },
   // info stok tiap metode. Isi "tersedia", "terbatas", "habis", atau angka stok Robux (contoh 25000, angka 0 = habis)
-  stock: { username: "25000", login: "tersedia", gamepass: "tersedia" },
+  stock: { username: "tersedia", login: "tersedia", gamepass: "tersedia" },
   // jam admin online (WIB), format "jam:menit". Di luar jam ini status berubah jadi OFFLINE
   adminHours: ["17:00", "21:30"],
   // link media sosial toko, tulis lengkap dengan https://  (kosongkan "" kalau tidak punya)
