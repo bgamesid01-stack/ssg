@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261130k">
+<link rel="stylesheet" href="style.css?v=20261130r">
 </head>
 <body>
 <header>
@@ -128,10 +128,10 @@
   <div class="wib" id="wibBar"><div class="row"><i class="dot" aria-hidden="true"></i><b id="wibState">ADMIN ONLINE</b></div><time id="wibTime">--:--:-- WIB</time><small id="wibHours"></small></div>
 </div>
 
-<script src="site.js?v=20261130k"></script>
+<script src="site.js?v=20261130r"></script>
 <script>
 document.querySelectorAll(".from").forEach(e => {
-  e.textContent = "Mulai " + rp(Math.min(...CONFIG.prices[e.dataset.m].map(p => p[1])));
+  e.innerHTML = "<small>Mulai</small><b>" + rp(Math.min(...CONFIG.prices[e.dataset.m].map(p => p[1]))) + "</b>";
 });
 const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rankData = CONFIG.topRank.slice(0, 10), rankBtn = $("rankMore");

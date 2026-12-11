@@ -27,3 +27,8 @@ tidak perlu diupload), isi kode dan aturannya, salin baris hasilnya, tempel di d
 ## Pembaruan otomatis
 Setelah kamu mengunggah versi baru, pengunjung otomatis mendapat versi terbaru tanpa refresh manual
 (halaman memuat ulang sendiri). Kalau pengunjung sedang mengisi formulir, muncul tombol "Muat ulang" supaya isiannya tidak hilang.
+
+## Diskon (semua pakai kode rahasia)
+Semua diskon, termasuk flash sale (12.12, 1.1, dan sebagainya), memakai kode. Atur di file diskon.json.
+Buat barisnya lewat pembuat-kode-diskon.html (file terpisah, tidak perlu diupload), tempel di dalam "kode", lalu simpan di GitHub.
+Kuota: setiap ada pembeli yang sudah membayar, ubah angka "used" +1 di diskon.json.

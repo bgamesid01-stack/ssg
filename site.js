@@ -151,3 +151,49 @@ if (bg && mn) {
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") run(); });
   setInterval(() => { if (document.visibilityState === "visible") run(); }, 300000);
 })();
+
+/* ===== diskon: baca diskon.json, waktu WIB dari server, banner flash sale ===== */
+const DISKON = { flash: [], kode: {}, skew: 0 };
+const escHtml = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function wibParts() {
+  const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(Date.now() + DISKON.skew));
+  const g = t => p.find(x => x.type === t).value;
+  return { mo: +g("month"), d: +g("day"), hm: g("hour") + ":" + g("minute"), iso: g("year") + "-" + g("month") + "-" + g("day") + "T" + g("hour") + ":" + g("minute") };
+}
+function timeError(rule) {
+  const n = wibParts(), norm = (v, end) => v.length <= 10 ? v + (end ? "T23:59" : "T00:00") : v;
+  if (rule.start && n.iso < norm(rule.start, false)) return "Promo belum dimulai.";
+  if (rule.end && n.iso > norm(rule.end, true)) return "Promo sudah berakhir.";
+  if (rule.date) { const [m, d] = String(rule.date).split(".").map(Number); if (n.mo !== m || n.d !== d) return "Promo hanya berlaku pada tanggal " + rule.date + "."; }
+  if (rule.hours && (n.hm < rule.hours[0] || n.hm > rule.hours[1])) return "Promo hanya berlaku jam " + rule.hours.join("–") + " WIB.";
+  return "";
+}
+const quotaLeft = r => typeof r.quota === "number" ? Math.max(r.quota - (r.used || 0), 0) : Infinity;
+async function loadDiskon() {
+  try {
+    const res = await fetch("diskon.json", { cache: "no-store" });
+    if (!res.ok) throw 0;
+    const d = Date.parse(res.headers.get("Date") || ""); if (!isNaN(d)) DISKON.skew = d - Date.now();
+    const j = JSON.parse((await res.text()).replace(/,\s*([}\]])/g, "$1"));
+    DISKON.flash = Array.isArray(j.flash) ? j.flash : [];
+    DISKON.kode = Object.assign({}, CONFIG.discounts || {}, j.kode || {});
+  } catch (e) { DISKON.flash = []; DISKON.kode = Object.assign({}, CONFIG.discounts || {}); }
+}
+function renderFlash() {
+  const old = $("flash"); if (old) old.remove();
+  const live = r => !timeError(r) && quotaLeft(r) > 0;
+  const auto = DISKON.flash.find(live), kode = Object.values(DISKON.kode).find(r => r.announce && live(r)), f = auto || kode, h = document.querySelector("header");
+  if (!f || !h) return;
+  const off = f.type === "persen" ? f.value + "%" : rp(f.value);
+  const names = { username: "username", login: "login", gamepass: "gamepass" };
+  const scope = (f.items ? " untuk paket " + f.items.map(num).join(", ") + " Robux" : "") + (f.methods ? " via " + f.methods.map(m => names[m] || m).join(", ") : "");
+  const q = typeof f.quota === "number" ? ", sisa kuota " + quotaLeft(f) : "";
+  const el = document.createElement("div"); el.id = "flash"; el.className = "flash";
+  const link = auto ? '<a href="order.html">Beli sekarang</a>' : '<a href="' + waBase + "?text=" + encodeURIComponent("Halo admin " + CONFIG.brand + ", saya mau minta kode " + (f.name || "diskon") + ".") + '" target="_blank" rel="noopener">Minta kode ke admin</a>';
+  el.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L3 14h8l-1 8 10-12h-8z"/></svg><span><b>' + escHtml(f.name || "Promo") + "</b>: diskon " + off + escHtml(scope) + q + "</span>" + link;
+  h.after(el);
+}
+const diskonReady = loadDiskon().then(renderFlash);
+async function refreshDiskon() { await loadDiskon(); renderFlash(); document.dispatchEvent(new Event("diskon")); }
+setInterval(() => { if (document.visibilityState === "visible") refreshDiskon(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshDiskon(); });

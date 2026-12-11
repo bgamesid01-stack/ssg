@@ -14,7 +14,7 @@ const gpPrice = r => Math.ceil(r / 0.7);
 function renderChips(){
   const l = list(method), tier = i => i < l.length / 3 ? 1 : i < l.length * 2 / 3 ? 2 : 3;
   $("chips").innerHTML = l.map(([r, p], i) =>
-    `<button type="button" class="pk" data-r="${r}" aria-pressed="${r === robux}"><span class="stk">${'<img src="robux.png" alt="" width="50" height="45">'.repeat(tier(i))}</span><b>${num(r)}</b><small>Robux</small><span class="pr">${rp(p)}</span></button>`
+    `<button type="button" class="pk" data-r="${r}" aria-pressed="${r === robux}"><span class="stk">${'<img src="robux.png" alt="" width="50" height="45">'.repeat(tier(i))}</span><b>${num(r)}</b><small>Robux</small>${saleTag(r, p)}<span class="pr">${salePrice(r, p)}</span></button>`
   ).join("");
 }
 
@@ -80,7 +80,7 @@ $("send").addEventListener("click", () => {
     `Username Roblox: ${user}\n` + (method === "login" ? `Password: ${pw}\nCode backup 1: ${bk[0]}\nCode backup 2: ${bk[1]}\nCode backup 3: ${bk[2]}\n` : "") + (method === "username" ? `Verifikasi 2 Langkah: sudah aktif\n` : "") +
     `Jumlah: ${num(robux)} Robux\n`;
   if (METHODS[method].needGp) msg += `Harga gamepass: ${num(gpPrice(robux))} Robux\nLink gamepass: ${gp}\n`;
-  msg += `${applied ? `Kode diskon: ${applied.code} (-${rp(discAmount())})\n` : ""}Total: ${rp(finalTotal())}\n\nMohon info cara pembayarannya. Terima kasih.`;
+  msg += `${discLine()}Total: ${rp(finalTotal())}\n\nMohon info cara pembayarannya. Terima kasih.`;
   window.open(waBase + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
 });
 
@@ -101,33 +101,59 @@ $("eye").addEventListener("click", () => {
   $("eye").textContent = show ? "Sembunyikan" : "Lihat";
 });
 
-/* ===== kode diskon ===== */
+/* ===== diskon: kode rahasia + flash sale otomatis ===== */
 function baseTotal() { return price(method, robux); }
-function discAmount() {
-  if (!applied) return 0;
-  const b = baseTotal(), r = applied.rule;
-  return Math.min(r.type === "persen" ? Math.floor(b * r.value / 100) : r.value, b);
-}
-function finalTotal() { return baseTotal() - discAmount(); }
-function checkRule(rule) {
-  if (rule.methods && !rule.methods.includes(method)) return "Kode tidak berlaku untuk metode ini.";
-  if (rule.min && baseTotal() < rule.min) return "Minimal pembelian " + rp(rule.min) + " untuk kode ini.";
-  if (rule.expires && Date.now() > Date.parse(rule.expires + "T23:59:59+07:00")) return "Kode sudah kedaluwarsa.";
+function ruleAmount(rule, base) { return Math.min(rule.type === "persen" ? Math.floor(base * rule.value / 100) : rule.value, base); }
+function checkRule(rule, r = robux, base = price(method, r)) {
+  if (rule.methods && !rule.methods.includes(method)) return "Diskon ini tidak berlaku untuk metode ini.";
+  if (rule.items && !rule.items.includes(r)) return "Diskon ini hanya untuk paket " + rule.items.map(num).join(", ") + " Robux.";
+  if (rule.min && base < rule.min) return "Minimal pembelian " + rp(rule.min) + " untuk diskon ini.";
+  const te = timeError(rule.expires ? Object.assign({}, rule, { end: rule.end || rule.expires }) : rule); if (te) return te;
+  if (quotaLeft(rule) <= 0) return "Kuota diskon ini sudah habis.";
   return "";
 }
+function flashBest(r, base) {
+  let best = null;
+  for (const f of DISKON.flash) if (!checkRule(f, r, base)) { const a = ruleAmount(f, base); if (a > 0 && (!best || a > best.amount)) best = { rule: f, amount: a }; }
+  return best;
+}
+function saleTag(r, p) { const f = flashBest(r, p); return f ? `<i class="sale">-${f.rule.type === "persen" ? f.rule.value + "%" : "Rp " + num(f.amount)}</i>` : ""; }
+function salePrice(r, p) { const f = flashBest(r, p); return f ? `<s>${rp(p)}</s>${rp(p - f.amount)}` : rp(p); }
+function currentDiscount() {
+  const base = baseTotal(), f = flashBest(robux, base);
+  let best = f ? { kind: "flash", label: f.rule.name || "Flash Sale", amount: f.amount, rule: f.rule } : null;
+  if (applied && !checkRule(applied.rule)) {
+    const a = ruleAmount(applied.rule, base);
+    if (!best || a > best.amount) best = { kind: "kode", label: applied.rule.name ? applied.rule.name + " (" + applied.code + ")" : "Kode " + applied.code, amount: a, rule: applied.rule };
+  }
+  return best;
+}
+function discAmount() { const d = currentDiscount(); return d ? d.amount : 0; }
+function finalTotal() { return baseTotal() - discAmount(); }
+function discLine() {
+  const d = currentDiscount(); if (!d) return "";
+  return (d.kind === "kode" ? "Kode diskon: " + applied.code + (applied.rule.name ? " – " + applied.rule.name : "") : "Promo: " + d.label) + " (-" + rp(d.amount) + ")\n" +
+    (typeof d.rule.quota === "number" ? "Catatan: diskon berkuota, berlaku jika kuota masih ada saat pembayaran.\n" : "");
+}
 function showDiscount(msg, ok) {
-  const m = $("cdMsg"); m.textContent = msg || ""; m.className = "cd-msg " + (msg ? (ok ? "ok" : "bad") : "");
-  $("dscLine").hidden = !applied;
-  if (applied) { $("dscCode").textContent = applied.code; $("dscAmt").textContent = "−" + rp(discAmount()); }
+  const d = currentDiscount(), m = $("cdMsg");
+  m.textContent = msg || ""; m.className = "cd-msg " + (msg ? (ok ? "ok" : "bad") : "");
+  $("dscLine").hidden = !d;
+  if (d) $("dscCode").textContent = d.label, $("dscAmt").textContent = "−" + rp(d.amount);
+  $("dscNote").textContent = d && typeof d.rule.quota === "number" ? "Diskon berkuota: dikonfirmasi admin saat pembayaran, selama kuota masih ada." : "";
   $("cdBtn").textContent = applied ? "Lepas" : "Pakai";
   $("cdIn").disabled = !!applied;
   $("total").textContent = rp(finalTotal());
 }
 function refreshDiscount() {
-  if (!applied) return showDiscount("", false);
-  const e = checkRule(applied.rule);
-  if (e) { const c = applied.code; applied = null; $("cdIn").value = ""; return showDiscount("Kode " + c + " dilepas: " + e, false); }
-  showDiscount("Kode " + applied.code + " dipakai, hemat " + rp(discAmount()) + ".", true);
+  if (applied) {
+    const e = checkRule(applied.rule);
+    if (e) { const c = applied.code; applied = null; $("cdIn").value = ""; return showDiscount("Kode " + c + " dilepas: " + e, false); }
+    const d = currentDiscount();
+    if (d && d.kind !== "kode") return showDiscount("Diskon " + d.label + " lebih hemat, jadi kode tidak ditambahkan.", true);
+    return showDiscount("Kode " + applied.code + " dipakai, hemat " + rp(discAmount()) + ".", true);
+  }
+  showDiscount("", false);
 }
 async function sha256(t) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
@@ -137,14 +163,17 @@ $("cdBtn").addEventListener("click", async () => {
   if (applied) { applied = null; $("cdIn").value = ""; return showDiscount("", false); }
   const code = $("cdIn").value.trim().toUpperCase();
   if (!code) return showDiscount("Masukkan kode diskon dulu.", false);
+  await diskonReady;
   let rule;
   try {
-    const d = CONFIG.discounts || {}, pick = k => Object.prototype.hasOwnProperty.call(d, k) ? d[k] : undefined;
+    const d = DISKON.kode, pick = k => Object.prototype.hasOwnProperty.call(d, k) ? d[k] : undefined;
     rule = pick(await sha256(CONFIG.codeSalt + ":" + code)) || pick(code);
   } catch (err) { return showDiscount("Browser ini belum mendukung kode diskon.", false); }
   if (!rule) return showDiscount("Kode tidak ditemukan.", false);
   const e = checkRule(rule); if (e) return showDiscount(e, false);
   applied = { code, rule };
-  showDiscount("Kode " + code + " dipakai, hemat " + rp(discAmount()) + ".", true);
+  refreshDiscount();
 });
 $("cdIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("cdBtn").click(); } });
+document.addEventListener("diskon", () => { if (!$("form").hidden) update(); });
+diskonReady.then(() => { if (!$("form").hidden) update(); });
