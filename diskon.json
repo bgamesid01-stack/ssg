@@ -1,6 +1,7 @@
 {
   "flash": [
   ],
-  "kode": {"ac69d7f504ce9037b950513f8d07d8ad87ba8c07f7393d3383032361c391b271": {"name": "Flash Sale 12.12", "type": "persen", "value": 16, "start": "2026-12-11T15:13", "end": "2026-12-12T15:14", "methods": ["username"], "items": [500], "quota": 1, "used": 0},
+  "kode": {
+        "91d7b07b5842f40df17fe160fb7449babd2182231f95236a5478e830974a5f79": {"type": "persen", "value": 10, "quota": 200, "used": 0},
   }
 }
