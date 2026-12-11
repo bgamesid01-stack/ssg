@@ -385,3 +385,19 @@ input:disabled{background:var(--soft);color:var(--muted)}
 #paket .mc .from{margin-top:auto}
 #paket .mc small:not(.from small){line-height:1.35}
 @media(max-width:480px){#paket .mc>b{font-size:14px}#paket .mc{padding:18px 4px 14px}}
+
+/* ===== penyempurnaan tahap 2 ===== */
+.btn-line{background:#ffe3cc;color:#9a3704;border:2px solid #ffc89c;font-weight:700}
+.btn-line:hover{background:#ffd5b4}
+.trust{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:16px;font-size:13px;font-weight:600;color:#fff;text-shadow:0 1px 2px rgba(90,25,0,.25)}
+.ti{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.trust svg{flex:none;background:rgba(255,255,255,.22);border-radius:50%;padding:2px;box-sizing:content-box}
+.trust b{font-weight:700}
+.feats{margin-bottom:12px}
+#paket.tight{padding-top:64px}
+#paket .hico{width:48px;vertical-align:-12px;margin-right:12px}
+.page-head .hico{width:42px;vertical-align:-10px}
+#paket .mc .from{border-top:1px solid #f6eee6}
+#paket .mc .from small{font-size:12px;font-weight:600;line-height:1.2;color:var(--muted)}
+#paket .mc .from b{font-size:20px;font-weight:800}
+@media(max-width:480px){#paket.tight{padding-top:52px}#paket .hico{width:42px;vertical-align:-10px;margin-right:10px}#paket .mc .from b{font-size:17px}.trust{font-size:12.5px}}

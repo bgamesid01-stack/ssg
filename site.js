@@ -22,6 +22,11 @@ const CONFIG = {
       [900, 122000], [1000, 135500], [1500, 203000], [2000, 270500]
     ]
   },
+  // Diskon sekarang diatur di file diskon.json (kode rahasia + flash sale otomatis), bukan di sini.
+  // Bagian ini hanya untuk kode lama (opsional). Jangan ubah codeSalt setelah membuat kode, kalau diubah semua kode harus dibuat ulang.
+  codeSalt: "ssg-2026",
+  discounts: {
+  },
   // info stok tiap metode. Isi "tersedia", "terbatas", "habis", atau angka stok Robux (contoh 25000, angka 0 = habis)
   stock: { username: "tersedia", login: "tersedia", gamepass: "tersedia" },
   // jam admin online (WIB), format "jam:menit". Di luar jam ini status berubah jadi OFFLINE
