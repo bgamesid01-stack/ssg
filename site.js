@@ -31,16 +31,16 @@ const CONFIG = {
   // Top Rank (urut dari terbanyak, maksimal 10). GANTI dengan data pembeli asli.
   // nama sebaiknya disamarkan, contoh "bud***". Foto bersifat opsional: tambahkan avatar: "link-gambar"
   topRank: [
+    { name: "St******ge", robux: 12000 },
+    { name: "so*****al", robux: 8200 },
+    { name: "St*****ew", robux: 6850},
     { name: "SA*****Ch", robux: 5262 },
-    { name: "Cl*******pa", robux: 1000 },
-    { name: "je*************er", robux: 300 },
-    { name: "ur***ie", robux: 300 },
-    { name: "Tr**********ia", robux: 200 },
-    { name: "ny***ha", robux: 200},
-    { name: "az******y3", robux: 150 },
-    { name: "ha****39", robux: 100 },
-    { name: "–", robux: 0 },
-    { name: "–", robux: 0 }
+    { name: "Fa*******st", robux: 4330 },
+    { name: "Sh*******e0", robux: 4000},
+    { name: "Cl*******pa", robux: 3800 },
+    { name: "GH*****A4", robux: 3500 },
+    { name: "Mi******ch", robux: 2100 },
+    { name: "je******er", robux: 1300 }
   ]
 };
 /* ============================================== */
