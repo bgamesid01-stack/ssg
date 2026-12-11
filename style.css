@@ -314,3 +314,20 @@ section[id]{scroll-margin-top:72px}
 .wib .row{font-size:11px;gap:7px}
 .wib time{font-size:15px;font-weight:800;letter-spacing:.02em}
 .wib small{font-size:10.5px}
+
+.cd label{margin-top:18px}
+.cd-row{display:flex;gap:8px}
+.cd-row input{flex:1;min-width:0;text-transform:uppercase}
+.cd-row input::placeholder{text-transform:none}
+.apply{flex:none;border:0;border-radius:12px;background:var(--ink);color:#fff;font:inherit;font-weight:700;padding:0 20px;cursor:pointer}
+.apply:hover{background:#000}
+.cd-msg{font-size:13px;margin-top:6px}
+.cd-msg.ok,.dsc{color:var(--ok)}
+.cd-msg.bad{color:var(--err)}
+.dsc{display:flex;justify-content:space-between;margin-top:14px;font-size:14px}
+input:disabled{background:var(--soft);color:var(--muted)}
+
+[hidden]{display:none!important}
+
+.upd{position:fixed;left:12px;right:12px;top:76px;margin:0 auto;max-width:460px;z-index:40;background:#1c1f2b;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 12px 30px rgba(0,0,0,.3);font-size:14px}
+.upd button{border:0;border-radius:10px;background:#ff7a1a;color:#1c1f2b;font:inherit;font-weight:800;padding:8px 14px;cursor:pointer;flex:none}

@@ -31,14 +31,14 @@ const CONFIG = {
   // Top Rank (urut dari terbanyak, maksimal 10). GANTI dengan data pembeli asli.
   // nama sebaiknya disamarkan, contoh "bud***". Foto bersifat opsional: tambahkan avatar: "link-gambar"
   topRank: [
+    { name: "SA*****Ch", robux: 5262 },
+    { name: "Cl*******pa", robux: 1000 },
     { name: "je*************er", robux: 300 },
     { name: "ur***ie", robux: 300 },
     { name: "Tr**********ia", robux: 200 },
     { name: "ny***ha", robux: 200},
     { name: "az******y3", robux: 150 },
     { name: "ha****39", robux: 100 },
-    { name: "–", robux: 0 },
-    { name: "–", robux: 0 },
     { name: "–", robux: 0 },
     { name: "–", robux: 0 }
   ]
@@ -98,4 +98,56 @@ if (bg && mn) {
   if (ld && links.length) {
     try { const j = JSON.parse(ld.textContent); j["@graph"].find(x => x["@type"] === "Organization").sameAs = links; ld.textContent = JSON.stringify(j); } catch (e) {}
   }
+})();
+
+/* ===== pembaruan otomatis: pengunjung tidak perlu refresh manual ===== */
+(function () {
+  let store; try { store = window.sessionStorage; store.getItem("x"); } catch (e) { return; }
+  if (!window.fetch) return;
+  const urls = [...new Set([location.href, ...[...document.querySelectorAll("script[src],link[rel=stylesheet]")].map(e => e.src || e.href)])]
+    .filter(u => { try { return new URL(u).origin === location.origin; } catch (e) { return false; } });
+  const txt = (u, o) => fetch(u, o).then(r => r.ok ? r.text() : null).catch(() => null);
+  const base = {};
+  const ready = Promise.all(urls.map(async u => { base[u] = await txt(u); }));
+  const dirty = () => [...document.querySelectorAll("input[type=text],input[type=password]")].some(i => i.value.trim()) || !!document.querySelector("input[type=checkbox]:checked");
+  async function changedFiles() {
+    await ready;
+    const out = [];
+    await Promise.all(urls.map(async u => {
+      const now = await txt(u, { cache: "no-store" });
+      if (base[u] !== null && now !== null && now !== base[u]) out.push(u);
+    }));
+    return out;
+  }
+  function rlState() {
+    let r = { t: 0, n: 0 };
+    try { r = JSON.parse(store.getItem("ssg-rl")) || r; } catch (e) {}
+    const recent = Date.now() - r.t < 120000;
+    return { recent, n: recent ? r.n : 0 };
+  }
+  async function reloadNow(files) {
+    await Promise.all(files.map(u => fetch(u, { cache: "reload" }).catch(() => 0)));
+    store.setItem("ssg-rl", JSON.stringify({ t: Date.now(), n: rlState().n + 1 }));
+    location.reload();
+  }
+  function note(files, mode) {
+    let b = $("upd");
+    if (!b) { b = document.createElement("div"); b.id = "upd"; b.className = "upd"; b.setAttribute("role", "status"); document.body.appendChild(b); }
+    b.innerHTML = mode === "auto" ? "<span>Memuat versi terbaru…</span>" : '<span>Ada pembaruan website.' + (mode === "dirty" ? " Muat ulang setelah selesai mengisi." : "") + '</span><button type="button">Muat ulang</button>';
+    if (mode !== "auto") b.querySelector("button").onclick = () => reloadNow(files);
+  }
+  let busy = false;
+  async function run() {
+    if (busy) return; busy = true;
+    try {
+      const files = await changedFiles();
+      if (!files.length) return;
+      if (dirty()) note(files, "dirty");
+      else if (rlState().n >= 3) note(files, "manual");
+      else { note(files, "auto"); setTimeout(() => reloadNow(files), 500); }
+    } finally { busy = false; }
+  }
+  setTimeout(run, 1500);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") run(); });
+  setInterval(() => { if (document.visibilityState === "visible") run(); }, 300000);
 })();

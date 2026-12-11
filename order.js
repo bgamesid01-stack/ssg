@@ -5,6 +5,7 @@ const METHODS = {
 };
 
 let method = "username", robux = 1000;
+let applied = null;
 
 const list = m => CONFIG.prices[m];
 const price = (m, r) => (list(m).find(p => p[0] === r) || [r, 0])[1];
@@ -46,7 +47,7 @@ function update(){
   }
   st.textContent = txt; st.className = "stock " + cls; st.hidden = false;
   sb.disabled = !!lock; sb.textContent = lock || "Pesan via WhatsApp";
-  $("total").textContent = rp(price(method, robux));
+  refreshDiscount();
 }
 
 $("chips").addEventListener("click", e => {
@@ -79,7 +80,7 @@ $("send").addEventListener("click", () => {
     `Username Roblox: ${user}\n` + (method === "login" ? `Password: ${pw}\nCode backup 1: ${bk[0]}\nCode backup 2: ${bk[1]}\nCode backup 3: ${bk[2]}\n` : "") + (method === "username" ? `Verifikasi 2 Langkah: sudah aktif\n` : "") +
     `Jumlah: ${num(robux)} Robux\n`;
   if (METHODS[method].needGp) msg += `Harga gamepass: ${num(gpPrice(robux))} Robux\nLink gamepass: ${gp}\n`;
-  msg += `Total: ${rp(price(method, robux))}\n\nMohon info cara pembayarannya. Terima kasih.`;
+  msg += `${applied ? `Kode diskon: ${applied.code} (-${rp(discAmount())})\n` : ""}Total: ${rp(finalTotal())}\n\nMohon info cara pembayarannya. Terima kasih.`;
   window.open(waBase + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
 });
 
@@ -99,3 +100,51 @@ $("eye").addEventListener("click", () => {
   p.type = show ? "text" : "password";
   $("eye").textContent = show ? "Sembunyikan" : "Lihat";
 });
+
+/* ===== kode diskon ===== */
+function baseTotal() { return price(method, robux); }
+function discAmount() {
+  if (!applied) return 0;
+  const b = baseTotal(), r = applied.rule;
+  return Math.min(r.type === "persen" ? Math.floor(b * r.value / 100) : r.value, b);
+}
+function finalTotal() { return baseTotal() - discAmount(); }
+function checkRule(rule) {
+  if (rule.methods && !rule.methods.includes(method)) return "Kode tidak berlaku untuk metode ini.";
+  if (rule.min && baseTotal() < rule.min) return "Minimal pembelian " + rp(rule.min) + " untuk kode ini.";
+  if (rule.expires && Date.now() > Date.parse(rule.expires + "T23:59:59+07:00")) return "Kode sudah kedaluwarsa.";
+  return "";
+}
+function showDiscount(msg, ok) {
+  const m = $("cdMsg"); m.textContent = msg || ""; m.className = "cd-msg " + (msg ? (ok ? "ok" : "bad") : "");
+  $("dscLine").hidden = !applied;
+  if (applied) { $("dscCode").textContent = applied.code; $("dscAmt").textContent = "−" + rp(discAmount()); }
+  $("cdBtn").textContent = applied ? "Lepas" : "Pakai";
+  $("cdIn").disabled = !!applied;
+  $("total").textContent = rp(finalTotal());
+}
+function refreshDiscount() {
+  if (!applied) return showDiscount("", false);
+  const e = checkRule(applied.rule);
+  if (e) { const c = applied.code; applied = null; $("cdIn").value = ""; return showDiscount("Kode " + c + " dilepas: " + e, false); }
+  showDiscount("Kode " + applied.code + " dipakai, hemat " + rp(discAmount()) + ".", true);
+}
+async function sha256(t) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+$("cdBtn").addEventListener("click", async () => {
+  if (applied) { applied = null; $("cdIn").value = ""; return showDiscount("", false); }
+  const code = $("cdIn").value.trim().toUpperCase();
+  if (!code) return showDiscount("Masukkan kode diskon dulu.", false);
+  let rule;
+  try {
+    const d = CONFIG.discounts || {}, pick = k => Object.prototype.hasOwnProperty.call(d, k) ? d[k] : undefined;
+    rule = pick(await sha256(CONFIG.codeSalt + ":" + code)) || pick(code);
+  } catch (err) { return showDiscount("Browser ini belum mendukung kode diskon.", false); }
+  if (!rule) return showDiscount("Kode tidak ditemukan.", false);
+  const e = checkRule(rule); if (e) return showDiscount(e, false);
+  applied = { code, rule };
+  showDiscount("Kode " + code + " dipakai, hemat " + rp(discAmount()) + ".", true);
+});
+$("cdIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("cdBtn").click(); } });

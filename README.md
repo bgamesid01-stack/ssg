@@ -19,3 +19,11 @@ Upload ulang SEMUA file (index.html, order.html, style.css, site.js, order.js, g
 - File CNAME berisi domain www.ssg.my.id (jangan dihapus). Di GitHub: Settings > Pages > Custom domain, lalu centang Enforce HTTPS.
 - sitemap.xml dan robots.txt sudah ada. Daftarkan website di search.google.com/search-console,
   tempel tag verifikasi di index.html (cari komentar "Tempel tag verifikasi"), lalu kirim sitemap: sitemap.xml
+
+## Kode diskon rahasia
+Kode asli tidak disimpan di website, hanya hasil acaknya. Cara menambah kode: buka pembuat-kode-diskon.html (file terpisah,
+tidak perlu diupload), isi kode dan aturannya, salin baris hasilnya, tempel di dalam discounts pada site.js.
+
+## Pembaruan otomatis
+Setelah kamu mengunggah versi baru, pengunjung otomatis mendapat versi terbaru tanpa refresh manual
+(halaman memuat ulang sendiri). Kalau pengunjung sedang mengisi formulir, muncul tombol "Muat ulang" supaya isiannya tidak hilang.
